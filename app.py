@@ -15,7 +15,8 @@ PUBLIC = ROOT / "public"
 DATA = ROOT / "dados"
 
 app = FastAPI(title="Laboratório ERP para contábil", docs_url=None, redoc_url=None)
-app.mount("/assets", StaticFiles(directory=PUBLIC), name="assets")
+if PUBLIC.is_dir():
+    app.mount("/assets", StaticFiles(directory=PUBLIC), name="assets")
 
 
 class Inputs(BaseModel):
