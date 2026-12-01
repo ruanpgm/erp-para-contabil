@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f8">
+  <meta name="description" content="Demonstração pública de validação de lançamentos do ERP e exportação segura para o sistema contábil.">
+  <title>ERP para contábil · Ruan Gomes</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Início da demonstração"><span class="brand-mark">RG<span>.</span></span><span><strong>Ruan Gomes</strong><small>Projetos de automação</small></span></a>
+      <a class="repo-link" href="https://github.com/ruanpgm/erp-para-contabil" target="_blank" rel="noopener noreferrer">Código no GitHub <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <div class="hero-copy"><span class="eyebrow">AUTOMAÇÃO COM CONTROLE</span><h1 id="title">Do ERP para o contábil, <em>sem redigitar.</em></h1><p>Carregue lançamentos e um mapa de contas. A ferramenta confere a partida dobrada, identifica regras ausentes e só libera o arquivo quando os dados estão consistentes.</p><div class="hero-tags"><span>CSV sintético</span><span>Validação antes da exportação</span><span>Sem IA no caminho crítico</span></div></div>
+        <div class="hero-visual" aria-hidden="true"><div class="visual-grid"></div><div class="visual-card source"><span class="visual-icon">▦</span><div><strong>Lançamentos ERP</strong><small>Origem dos dados</small></div></div><div class="visual-line"></div><div class="visual-card check"><span class="visual-icon">✓</span><div><strong>Conferência</strong><small>Débito = crédito</small></div></div><div class="visual-line"></div><div class="visual-card target"><span class="visual-icon">↧</span><div><strong>Arquivo contábil</strong><small>Somente após validar</small></div></div></div>
+      </section>
+
+      <section class="workspace" aria-labelledby="workspace-title">
+        <div class="section-head"><div><span class="section-kicker">TESTE O FLUXO</span><h2 id="workspace-title">Valide um lote de lançamentos</h2><p>Use os arquivos de exemplo ou CSVs de teste sem dados sensíveis. Os arquivos são processados nesta requisição e não são armazenados pela aplicação.</p></div><div class="example-buttons"><button type="button" id="example-valid">Carregar exemplo válido</button><button type="button" id="example-invalid">Carregar exemplo com erros</button></div></div>
+
+        <div class="input-grid">
+          <label class="upload-card" for="lancamentos-file"><span class="upload-icon">▤</span><span class="upload-title">Lançamentos do ERP</span><span class="upload-description">CSV com lote, documento, data, valor, tipo e histórico.</span><span class="upload-action">Selecionar CSV</span><span class="file-name" id="lancamentos-name">Nenhum arquivo selecionado</span><input id="lancamentos-file" type="file" accept=".csv,text/csv"></label>
+          <label class="upload-card" for="depara-file"><span class="upload-icon">⌗</span><span class="upload-title">Mapa de contas</span><span class="upload-description">CSV de-para com conta contábil e vigência da regra.</span><span class="upload-action">Selecionar CSV</span><span class="file-name" id="depara-name">Nenhum arquivo selecionado</span><input id="depara-file" type="file" accept=".csv,text/csv"></label>
+        </div>
+        <div class="run-row"><p id="selection-status">Selecione os dois arquivos ou carregue um exemplo.</p><button class="run-button" id="run-button" type="button" disabled>Validar e gerar arquivo <span aria-hidden="true">↗</span></button></div>
+        <div id="result" class="result" aria-live="polite" hidden></div>
+      </section>
+
+      <section class="principles" aria-label="Princípios da automação"><div><span>01</span><strong>Exatidão primeiro</strong><p>Uma diferença contábil interrompe o processamento.</p></div><div><span>02</span><strong>Regra rastreável</strong><p>O de-para com vigência mostra qual conta vale em cada período.</p></div><div><span>03</span><strong>Saída confiável</strong><p>O arquivo só é entregue quando os dados passam nas conferências.</p></div></section>
+    </main>
+    <footer class="footer"><p>Reimplementação pública com dados fictícios. Não conectada ao ERP ou sistema contábil da empresa.</p><a href="https://github.com/ruanpgm" target="_blank" rel="noopener noreferrer">Mais projetos ↗</a></footer>
+  </div>
+</body>
+</html>

@@ -1,5 +1,29 @@
 # erp-para-contabil
 
+## Demo web
+
+Esta reimplementação pública agora tem interface de navegador com **dados
+fictícios**. Carregue os exemplos incluídos ou selecione dois CSVs próprios:
+lançamentos e de-para. O processamento não armazena arquivos no servidor;
+quando a validação passa, o CSV é devolvido para download no navegador.
+
+```bash
+pip install -r requirements.txt
+python -m uvicorn app:app --reload
+```
+
+Abra `http://127.0.0.1:8000`. Para testar a API e as regras:
+
+```bash
+pip install httpx
+python -m unittest discover -s tests -v
+```
+
+`app.py` (FastAPI) e `public/` são reconhecidos pela Vercel. A competência é
+obtida das datas do arquivo e todas as linhas devem pertencer ao mesmo mês.
+Se uma execução local de terminal falhar, uma exportação antiga do mesmo mês é
+movida para `saida/arquivados/` para não parecer um resultado atual.
+
 Lê lançamentos do ERP, valida e gera o arquivo no layout que o sistema contábil importa.
 **Sem IA no caminho crítico — de propósito.**
 
