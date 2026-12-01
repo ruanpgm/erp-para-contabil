@@ -114,3 +114,72 @@ runButton.addEventListener('click', async () => {
     runButton.disabled = false;
   }
 });
+
+const guidedButton = document.querySelector('#run-demo');
+const guidedCases = document.querySelector('#demo-cases');
+const guidedSteps = [...document.querySelectorAll('#demo-progress li')];
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function progress(step) {
+  guidedSteps.forEach((item, index) => {
+    item.classList.toggle('active', index === step);
+    item.classList.toggle('done', index < step);
+  });
+}
+
+async function processExample(kind) {
+  const exampleResponse = await fetch(`/api/examples/${kind}`);
+  if (!exampleResponse.ok) throw new Error('Não foi possível carregar o lote de teste.');
+  const example = await exampleResponse.json();
+  const response = await fetch('/api/process', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(example),
+  });
+  if (!response.ok) throw new Error('A validação do lote falhou.');
+  return response.json();
+}
+
+function demoCard(label, title, description, kind) {
+  const card = node('article', `demo-case ${kind}`);
+  card.append(node('span', 'case-label', label));
+  card.append(node('h4', '', title));
+  card.append(node('p', '', description));
+  guidedCases.append(card);
+  return card;
+}
+
+guidedButton.addEventListener('click', async () => {
+  guidedButton.disabled = true;
+  guidedButton.textContent = 'Conferindo lotes...';
+  guidedCases.hidden = false;
+  guidedCases.replaceChildren();
+  progress(0);
+  try {
+    await pause(350);
+    progress(1);
+    const valid = await processExample('valid');
+    if (!valid.valid || !valid.csv) throw new Error('O lote correto não produziu o arquivo esperado.');
+    const approved = demoCard('CASO 1 · APROVADO', `${valid.total} lançamentos conferidos`, `Competência ${valid.competencia}. Regras encontradas, débitos e créditos equilibrados. O CSV contábil está pronto.`, 'success');
+    const download = node('button', 'download', `Baixar ${valid.filename}`);
+    download.type = 'button';
+    download.addEventListener('click', () => downloadCsv(valid.filename, valid.csv));
+    approved.append(download);
+    await pause(550);
+
+    progress(2);
+    const invalid = await processExample('invalid');
+    if (invalid.valid || !invalid.errors.length || invalid.csv) throw new Error('O lote com erros não foi bloqueado como esperado.');
+    const blocked = demoCard('CASO 2 · BLOQUEADO', `${invalid.errors.length} problemas encontrados`, 'A exportação foi interrompida. Corrija os itens abaixo antes de gerar o arquivo:', 'error');
+    const list = node('ul');
+    invalid.errors.forEach((message) => list.append(node('li', '', message)));
+    blocked.append(list);
+    guidedSteps.forEach((item) => { item.classList.remove('active'); item.classList.add('done'); });
+    guidedButton.textContent = '↻ Rodar novamente';
+  } catch (error) {
+    demoCard('ERRO NA DEMONSTRAÇÃO', 'Não foi possível concluir a validação', error.message, 'error');
+    guidedButton.textContent = '↻ Tentar novamente';
+  } finally {
+    guidedButton.disabled = false;
+  }
+});

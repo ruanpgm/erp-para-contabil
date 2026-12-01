@@ -8,6 +8,7 @@
   <title>ERP para contábil · Ruan Gomes</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/flow.css">
   <script src="/assets/app.js" defer></script>
 </head>
 <body>
@@ -24,7 +25,11 @@
       </section>
 
       <section class="workspace" aria-labelledby="workspace-title">
-        <div class="section-head"><div><span class="section-kicker">TESTE O FLUXO</span><h2 id="workspace-title">Valide um lote de lançamentos</h2><p>Use os arquivos de exemplo ou CSVs de teste sem dados sensíveis. Os arquivos são processados nesta requisição e não são armazenados pela aplicação.</p></div><div class="example-buttons"><button type="button" id="example-valid">Carregar exemplo válido</button><button type="button" id="example-invalid">Carregar exemplo com erros</button></div></div>
+        <div class="section-head"><div><span class="section-kicker">TESTE O FLUXO</span><h2 id="workspace-title">Veja a validação em ação</h2><p>Dois lotes fictícios passam pelo mesmo processamento: um é exportado e o outro é bloqueado com os motivos.</p></div></div>
+
+        <section class="guided-demo" aria-labelledby="guided-title"><div class="guided-heading"><div><span class="section-kicker">DEMONSTRAÇÃO DE UM CLIQUE</span><h3 id="guided-title">Do ERP ao arquivo contábil</h3><p>O botão carrega os dados de teste, aplica o de-para e confere débito e crédito.</p></div><button id="run-demo" class="run-button" type="button">▶ Rodar demonstração</button></div><ol id="demo-progress" class="demo-progress" aria-label="Etapas da demonstração"><li data-step="0">1. Carregar lotes</li><li data-step="1">2. Validar regras</li><li data-step="2">3. Exportar ou bloquear</li></ol><div id="demo-cases" class="demo-cases" aria-live="polite" hidden></div></section>
+
+        <details class="manual-panel"><summary>Testar com meus próprios CSVs <span>Opcional</span></summary><div class="manual-content"><p>Use os exemplos ou envie CSVs de teste sem dados sensíveis. Os arquivos são processados nesta requisição e não são armazenados.</p><div class="example-buttons"><button type="button" id="example-valid">Carregar exemplo válido</button><button type="button" id="example-invalid">Carregar exemplo com erros</button></div>
 
         <div class="input-grid">
           <label class="upload-card" for="lancamentos-file"><span class="upload-icon">▤</span><span class="upload-title">Lançamentos do ERP</span><span class="upload-description">CSV com lote, documento, data, valor, tipo e histórico.</span><span class="upload-action">Selecionar CSV</span><span class="file-name" id="lancamentos-name">Nenhum arquivo selecionado</span><input id="lancamentos-file" type="file" accept=".csv,text/csv"></label>
@@ -32,6 +37,7 @@
         </div>
         <div class="run-row"><p id="selection-status">Selecione os dois arquivos ou carregue um exemplo.</p><button class="run-button" id="run-button" type="button" disabled>Validar e gerar arquivo <span aria-hidden="true">↗</span></button></div>
         <div id="result" class="result" aria-live="polite" hidden></div>
+        </div></details>
       </section>
 
       <section class="principles" aria-label="Princípios da automação"><div><span>01</span><strong>Exatidão primeiro</strong><p>Uma diferença contábil interrompe o processamento.</p></div><div><span>02</span><strong>Regra rastreável</strong><p>O de-para com vigência mostra qual conta vale em cada período.</p></div><div><span>03</span><strong>Saída confiável</strong><p>O arquivo só é entregue quando os dados passam nas conferências.</p></div></section>
