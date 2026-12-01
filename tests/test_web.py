@@ -24,6 +24,16 @@ class AccountingDemoTests(unittest.TestCase):
         self.assertEqual(result["filename"], "contabil_202608.csv")
         self.assertEqual(len(result["csv"].splitlines()), 15)
 
+    def test_september_demo_transforms_a_distinct_erp_lot(self):
+        september = self.client.get("/api/examples/valid_sep").json()
+        result = self.client.post("/api/process", json=september).json()
+        self.assertTrue(result["valid"])
+        self.assertEqual(result["total"], 4)
+        self.assertEqual(result["filename"], "contabil_202609.csv")
+        self.assertIn("20260903;3.1.01.001;C;18750,00", result["csv"])
+        self.assertTrue(september["lancamentos"].startswith("lote;documento;seq;"))
+        self.assertTrue(result["csv"].startswith("chave;data;conta;"))
+
     def test_invalid_export_has_no_csv(self):
         result = self.client.post("/api/process", json=self.invalid).json()
         self.assertFalse(result["valid"])

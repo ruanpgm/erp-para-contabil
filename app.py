@@ -36,11 +36,12 @@ def health():
 
 @app.get("/api/examples/{kind}")
 def examples(kind: str):
-    if kind not in {"valid", "invalid"}:
+    if kind not in {"valid", "invalid", "valid_sep"}:
         raise HTTPException(404, "Exemplo não encontrado.")
     files = {
         "valid": ("lancamentos_corrigido.csv", "de_para_completo.csv"),
         "invalid": ("lancamentos.csv", "de_para.csv"),
+        "valid_sep": ("lancamentos_setembro.csv", "de_para_completo.csv"),
     }
     lancamentos_file, depara_file = files[kind]
     return {

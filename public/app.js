@@ -137,7 +137,42 @@ async function processExample(kind) {
     body: JSON.stringify(example),
   });
   if (!response.ok) throw new Error('A validação do lote falhou.');
-  return response.json();
+  return { inputs: example, result: await response.json() };
+}
+
+function firstCsvRow(text) {
+  const [header, row] = text.trim().replace(/^\ufeff/, '').split(/\r?\n/);
+  const names = header.split(';');
+  const values = row.split(';');
+  return Object.fromEntries(names.map((name, index) => [name, values[index]]));
+}
+
+function showTransformation(inputs, outputCsv) {
+  const input = firstCsvRow(inputs.lancamentos);
+  const output = firstCsvRow(outputCsv);
+  const mapping = inputs.depara.trim().split(/\r?\n/).slice(1).map((line) => line.split(';'))
+    .find(([history, type]) => history === input.historico && type === input.tipo);
+  if (!mapping || mapping[2] !== output.conta) throw new Error('A comparação entre entrada e saída não confere.');
+  const panel = node('section', 'transform-panel');
+  panel.append(node('span', 'case-label', 'UMA LINHA, ANTES E DEPOIS'));
+  panel.append(node('h4', '', 'O que foi transformado?'));
+  panel.append(node('p', '', 'O valor e o sentido do lançamento permanecem; o arquivo contábil recebe conta, chave e formatação próprias.'));
+  const flow = node('div', 'transform-flow');
+  const source = node('div', 'transform-step');
+  source.append(node('span', '', 'ENTRADA ERP'));
+  source.append(node('strong', '', `${input.documento} · ${input.tipo} · ${input.valor}`));
+  source.append(node('small', '', `Data ${input.data} · histórico: ${input.historico}`));
+  const rule = node('div', 'transform-step');
+  rule.append(node('span', '', 'REGRA DE-PARA'));
+  rule.append(node('strong', '', `${input.tipo} + histórico → ${mapping[2]}`));
+  rule.append(node('small', '', `Vigência desde ${mapping[3]}`));
+  const target = node('div', 'transform-step');
+  target.append(node('span', '', 'SAÍDA CONTÁBIL'));
+  target.append(node('strong', '', `${output.conta} · ${output.tipo} · ${output.valor}`));
+  target.append(node('small', '', `Data ${output.data} · chave ${output.chave} · CC ${output.cc}`));
+  flow.append(source, rule, target);
+  panel.append(flow);
+  guidedCases.append(panel);
 }
 
 function demoCard(label, title, description, kind) {
@@ -158,9 +193,13 @@ guidedButton.addEventListener('click', async () => {
   try {
     await pause(350);
     progress(1);
-    const valid = await processExample('valid');
+    const { inputs: validInputs, result: valid } = await processExample('valid_sep');
     if (!valid.valid || !valid.csv) throw new Error('O lote correto não produziu o arquivo esperado.');
     const approved = demoCard('CASO 1 · APROVADO', `${valid.total} lançamentos conferidos`, `Competência ${valid.competencia}. Regras encontradas, débitos e créditos equilibrados. O CSV contábil está pronto.`, 'success');
+    const inputDownload = node('button', 'download secondary', 'Baixar entrada ERP');
+    inputDownload.type = 'button';
+    inputDownload.addEventListener('click', () => downloadCsv('entrada_erp_202609.csv', validInputs.lancamentos));
+    approved.append(inputDownload);
     const download = node('button', 'download', `Baixar ${valid.filename}`);
     download.type = 'button';
     download.addEventListener('click', () => downloadCsv(valid.filename, valid.csv));
@@ -168,7 +207,7 @@ guidedButton.addEventListener('click', async () => {
     await pause(550);
 
     progress(2);
-    const invalid = await processExample('invalid');
+    const { result: invalid } = await processExample('invalid');
     if (invalid.valid || !invalid.errors.length || invalid.csv) throw new Error('O lote com erros não foi bloqueado como esperado.');
     const blocked = demoCard('CASO 2 · BLOQUEIO ESPERADO', `${invalid.errors.length} problemas encontrados`, 'Nenhum arquivo foi gerado. O lote de teste contém, de propósito, estas inconsistências:', 'error');
     const list = node('ul');
@@ -176,7 +215,7 @@ guidedButton.addEventListener('click', async () => {
     blocked.append(list);
 
     await pause(550);
-    const corrected = await processExample('valid');
+    const { result: corrected } = await processExample('valid');
     if (!corrected.valid || corrected.errors.length || !corrected.csv) throw new Error('O lote corrigido não passou na revalidação.');
     const repaired = demoCard('CASO 2 · CORRIGIDO E REVALIDADO', 'Exportação liberada após as correções', 'Nesta simulação, os arquivos de teste foram corrigidos antes da nova validação:', 'repaired');
     const fixes = node('ul', 'fixes');
@@ -188,6 +227,7 @@ guidedButton.addEventListener('click', async () => {
     correctedDownload.type = 'button';
     correctedDownload.addEventListener('click', () => downloadCsv(corrected.filename, corrected.csv));
     repaired.append(correctedDownload);
+    showTransformation(validInputs, valid.csv);
     guidedSteps.forEach((item) => { item.classList.remove('active'); item.classList.add('done'); });
     guidedButton.textContent = '↻ Rodar novamente';
   } catch (error) {
