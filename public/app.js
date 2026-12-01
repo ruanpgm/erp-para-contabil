@@ -170,10 +170,24 @@ guidedButton.addEventListener('click', async () => {
     progress(2);
     const invalid = await processExample('invalid');
     if (invalid.valid || !invalid.errors.length || invalid.csv) throw new Error('O lote com erros não foi bloqueado como esperado.');
-    const blocked = demoCard('CASO 2 · BLOQUEADO', `${invalid.errors.length} problemas encontrados`, 'A exportação foi interrompida. Corrija os itens abaixo antes de gerar o arquivo:', 'error');
+    const blocked = demoCard('CASO 2 · BLOQUEIO ESPERADO', `${invalid.errors.length} problemas encontrados`, 'Nenhum arquivo foi gerado. O lote de teste contém, de propósito, estas inconsistências:', 'error');
     const list = node('ul');
     invalid.errors.forEach((message) => list.append(node('li', '', message)));
     blocked.append(list);
+
+    await pause(550);
+    const corrected = await processExample('valid');
+    if (!corrected.valid || corrected.errors.length || !corrected.csv) throw new Error('O lote corrigido não passou na revalidação.');
+    const repaired = demoCard('CASO 2 · CORRIGIDO E REVALIDADO', 'Exportação liberada após as correções', 'Nesta simulação, os arquivos de teste foram corrigidos antes da nova validação:', 'repaired');
+    const fixes = node('ul', 'fixes');
+    fixes.append(node('li', '', 'Crédito do documento PG-4472 ajustado de R$ 4.900,00 para R$ 5.000,00.'));
+    fixes.append(node('li', '', 'Duas regras de de-para adicionadas para o adiantamento AD-9001 (débito e crédito).'));
+    repaired.append(fixes);
+    repaired.append(node('p', 'recheck', `Reprocessamento pela API: ${corrected.total} lançamentos, zero erros, competência ${corrected.competencia}.`));
+    const correctedDownload = node('button', 'download', `Baixar ${corrected.filename}`);
+    correctedDownload.type = 'button';
+    correctedDownload.addEventListener('click', () => downloadCsv(corrected.filename, corrected.csv));
+    repaired.append(correctedDownload);
     guidedSteps.forEach((item) => { item.classList.remove('active'); item.classList.add('done'); });
     guidedButton.textContent = '↻ Rodar novamente';
   } catch (error) {

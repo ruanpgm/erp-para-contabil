@@ -11,12 +11,15 @@
 .demo-cases[hidden]{display:none}
 .demo-case{background:#fff;border:1px solid #d7e5e2;border-top:4px solid #279276;border-radius:12px;padding:17px}
 .demo-case.error{border-top-color:#cd7250}
+.demo-case.repaired{grid-column:1/-1;border-top-color:#238b72;background:#fafffc}
 .case-label{font-size:11px;letter-spacing:.12em;font-weight:700;color:#238173}
 .demo-case.error .case-label{color:#ac5b40}
 .demo-case h4{font:700 18px 'Space Grotesk',sans-serif;margin:8px 0;color:#1a3437}
 .demo-case p{font-size:13px;color:#617a7e;line-height:1.5;margin:0 0 12px}
 .demo-case ul{font-size:12px;color:#8c4e3b;line-height:1.45;padding-left:18px;margin:8px 0 0}
 .demo-case li{margin:5px 0}
+.demo-case .fixes{color:#386e5d;margin-bottom:11px}
+.demo-case .recheck{font-weight:700;color:#24745e;margin-bottom:12px}
 .manual-panel{margin-top:21px;border-top:1px solid #d9e7e5;padding-top:18px}
 .manual-panel>summary{list-style:none;cursor:pointer;color:#216d67;font-weight:700;font-size:14px;display:flex;align-items:center}
 .manual-panel>summary::-webkit-details-marker{display:none}
